@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>כתוביות לסרטון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Assistant:wght@600;800&family=Rubik:wght@500;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff7f2; --card:#ffffff; --ink:#22111f; --muted:#7a6372; --line:#f1dfe6;
+  --accent:#e0247a; --accent-ink:#fff; --soft:#ffe6f1; --ok:#2b8a3e; --err:#c92a2a;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#150c18; --card:#22152a; --ink:#f6eaf3; --muted:#b39bb0; --line:#3a2742;
+    --accent:#ff4f9a; --accent-ink:#fff; --soft:#3a1a33; --ok:#69db7c; --err:#ff8787;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#150c18; --card:#22152a; --ink:#f6eaf3; --muted:#b39bb0; --line:#3a2742;
+    --accent:#ff4f9a; --accent-ink:#fff; --soft:#3a1a33; --ok:#69db7c; --err:#ff8787;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,system-ui,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+h1{font-size:1.7rem;margin:8px 0 2px;font-weight:800;letter-spacing:-.5px}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 14px}
+.card h2{font-size:1.05rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.85rem;font-weight:800}
+label{display:block;font-weight:500;margin:10px 0 4px;font-size:.95rem}
+.hint{color:var(--muted);font-size:.85rem;margin:2px 0 0}
+input[type=text],input[type=password],input[type=number],select,textarea{
+  width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.tab{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;text-align:right;cursor:pointer;color:var(--ink);font:inherit}
+.tab b{display:block;font-size:1rem}
+.tab span{font-size:.8rem;color:var(--muted)}
+.tab[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.big{width:100%;font-size:1.1rem;padding:15px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px 12px;text-align:center;cursor:pointer;color:var(--muted)}
+.drop.has{border-style:solid;border-color:var(--accent);color:var(--ink)}
+.progress{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:12px}
+.progress > i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.status{margin-top:8px;font-size:.92rem;min-height:1.4em}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)}
+details{margin-top:8px} summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+.check{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-weight:400}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.player{position:relative;background:#000;border-radius:12px;overflow:hidden}
+.player video{display:block;width:100%;max-height:70vh}
+.ov{position:absolute;left:4%;right:4%;text-align:center;pointer-events:none;display:flex;justify-content:center}
+.ov span{white-space:pre-line;line-height:1.3;padding:.12em .45em;border-radius:.25em}
+.list{max-height:420px;overflow:auto;margin-top:12px;border-top:1px solid var(--line)}
+.cap{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.cap.active{background:var(--soft)}
+.cap .t{font-family:ui-monospace,monospace;font-size:.78rem;color:var(--muted);direction:ltr;text-align:left;cursor:pointer;line-height:1.6}
+.cap .t input{width:74px;padding:2px 4px;font-size:.78rem;font-family:inherit;direction:ltr;text-align:left;border-radius:6px}
+.cap textarea{min-height:0;padding:6px 8px;font-size:.95rem}
+.x{border:0;background:none;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:4px 6px}
+.swatches{display:flex;gap:8px;align-items:center}
+.swatches input[type=color]{width:44px;height:38px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
+.hidden{display:none!important}
+a{color:var(--accent)}
+.pill{display:inline-block;font-size:.75rem;background:var(--soft);color:var(--accent);padding:2px 8px;border-radius:20px;font-weight:700}
+
+/* studio */
+.wrap::before{content:"";display:block;height:230px;margin:-16px -16px -200px;background:linear-gradient(135deg,#7b2ff7,#e0247a 60%,#ff8a3d);border-radius:0 0 32px 32px}
+h1,.sub{position:relative;color:#fff}.sub{opacity:.92}
+h1{font-family:Rubik,Heebo,sans-serif;font-size:2.1rem;padding-top:8px}
+.card{border:0;border-radius:24px;box-shadow:0 12px 30px rgba(123,47,247,.12);position:relative}
+.num{background:linear-gradient(135deg,#7b2ff7,#e0247a);color:#fff}
+.btn{background:linear-gradient(135deg,#7b2ff7,#e0247a);color:#fff;border-radius:18px}
+.btn.sec{background:transparent;color:var(--ink)}
+.progress > i{background:linear-gradient(90deg,#7b2ff7,#e0247a,#ff8a3d)}
+#nojs{z-index:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="nojs" class="card" style="border-color:var(--err)"><b>הדף לא רץ בתצוגה הזו.</b><br>פתח את הקובץ בדפדפן: באנדרואיד ⋮ ← "פתח באמצעות" ← Chrome. באייפון צריך קישור לאתר, קובץ שנפתח מהטלפון לא יעבוד.</div>
+  <h1>כתוביות לסרטון</h1>
+  <p class="sub">מעלים סרטון, מקבלים כתוביות בעברית, עורכים ושומרים. הסרטון לא נשלח לשום שרת חוץ ממה שבחרת למטה.</p>
+
+  <!-- 1 -->
+  <section class="card">
+    <h2><span class="num">1</span>בחירת סרטון</h2>
+    <label class="drop" id="drop" for="file">לחץ כאן לבחירת סרטון מהטלפון</label>
+    <input type="file" id="file" accept="video/*,audio/*" class="hidden">
+  </section>
+
+  <!-- 2 -->
+  <section class="card">
+    <h2><span class="num">2</span>איך לתמלל</h2>
+    <div class="tabs">
+      <button class="tab" id="tabCloud" aria-pressed="true"><b>ענן (Groq)</b><span>איכות גבוהה, מהיר. מפתח חינמי</span></button>
+      <button class="tab" id="tabLocal" aria-pressed="false"><b>על הטלפון</b><span>בלי מפתח. הורדה חד-פעמית, איטי יותר</span></button>
+    </div>
+
+    <div id="cloudBox">
+      <label for="key">מפתח Groq</label>
+      <input type="password" id="key" placeholder="gsk_..." autocomplete="off">
+      <p class="hint">פעם אחת: נרשמים בחינם ב־<a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>, יוצרים מפתח ומדביקים כאן. נשמר רק בטלפון הזה.</p>
+      <details>
+        <summary>הגדרות מתקדמות</summary>
+        <label for="cloudModel">מודל תמלול</label>
+        <select id="cloudModel">
+          <option value="whisper-large-v3">whisper-large-v3 (הכי מדויק)</option>
+          <option value="whisper-large-v3-turbo">whisper-large-v3-turbo (מהיר יותר)</option>
+        </select>
+        <label for="llmModel">מודל להוראות חופשיות</label>
+        <input type="text" id="llmModel" value="llama-3.3-70b-versatile" dir="ltr">
+      </details>
+    </div>
+
+    <div id="localBox" class="hidden">
+      <label for="localModel">גודל מודל</label>
+      <select id="localModel">
+        <option value="Xenova/whisper-small">בינוני (~250MB) מומלץ לעברית</option>
+        <option value="Xenova/whisper-base">קטן (~80MB) מהיר, פחות מדויק</option>
+        <option value="Xenova/whisper-tiny">זעיר (~40MB) לניסיון בלבד</option>
+      </select>
+      <p class="hint">ההורדה קורית רק בפעם הראשונה, ואז נשמרת בטלפון. התמלול רץ על המכשיר: סרטון של דקה יכול לקחת כמה דקות. השאר את המסך דולק. בעברית האיכות נמוכה מהענן.</p>
+    </div>
+
+    <details>
+      <summary>שפת הסרטון</summary>
+      <select id="lang">
+        <option value="he">עברית</option><option value="en">אנגלית</option><option value="ar">ערבית</option>
+        <option value="ru">רוסית</option><option value="fr">צרפתית</option><option value="es">ספרדית</option>
+      </select>
+    </details>
+  </section>
+
+  <!-- 3 -->
+  <section class="card">
+    <h2><span class="num">3</span>הוראות</h2>
+    <label for="fillers">מילים להוריד</label>
+    <textarea id="fillers" placeholder="מופרד בפסיקים">אה, אהה, אמ, אממ, הממ, אמממ</textarea>
+    <label for="repl">תיקונים קבועים</label>
+    <textarea id="repl" placeholder="בכל שורה: מה שכתוב => מה שצריך להיות&#10;לדוגמה: נתיבותיא => נתיבותיה"></textarea>
+    <div class="row">
+      <div><label for="maxChars">תווים בשורה</label><input type="number" id="maxChars" value="32" min="10" max="60"></div>
+      <div><label for="lines">שורות בכתובית</label><select id="lines"><option value="1">שורה אחת</option><option value="2" selected>עד 2 שורות</option></select></div>
+    </div>
+    <label class="check"><input type="checkbox" id="noPunct"> בלי סימני פיסוק</label>
+    <label for="free">הוראות חופשיות <span class="pill">דורש מפתח Groq</span></label>
+    <textarea id="free" placeholder="לדוגמה: תקן שגיאות כתיב, כתוב 'הקב&quot;ה' במקום 'הקדוש ברוך הוא', אל תשנה ציטוטים מהתורה"></textarea>
+    <button class="btn big" id="go" style="margin-top:14px" disabled>צור כתוביות</button>
+    <div class="progress hidden" id="prog"><i></i></div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="card hidden" id="resultCard">
+    <h2><span class="num">4</span>תצוגה ועריכה</h2>
+    <div class="player" id="player">
+      <video id="video" playsinline controls></video>
+      <div class="ov" id="ov"><span id="ovText"></span></div>
+    </div>
+
+    <details open>
+      <summary>עיצוב הכתוביות</summary>
+      <div class="row">
+        <div><label for="font">גופן</label>
+          <select id="font"><option>Heebo</option><option>Assistant</option><option>Rubik</option><option>Frank Ruhl Libre</option></select></div>
+        <div><label for="size">גודל</label><input type="number" id="size" value="6" min="2" max="14" step="0.5"></div>
+      </div>
+      <div class="row">
+        <div><label for="pos">מיקום</label>
+          <select id="pos"><option value="bottom">למטה</option><option value="middle">אמצע</option><option value="top">למעלה</option></select></div>
+        <div><label for="bg">רקע</label>
+          <select id="bg"><option value="box">מלבן כהה</option><option value="outline">קו מתאר</option><option value="none">בלי</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>צבע טקסט</label><div class="swatches"><input type="color" id="color" value="#ffffff"></div></div>
+        <div><label>צבע רקע/מתאר</label><div class="swatches"><input type="color" id="bgColor" value="#000000"></div></div>
+      </div>
+    </details>
+
+    <div class="btns">
+      <button class="btn sec" id="rebuild">החל הוראות מחדש</button>
+      <button class="btn sec" id="addCap">+ כתובית</button>
+    </div>
+    <p class="hint">"החל הוראות מחדש" בונה את הכתוביות שוב מהתמלול לפי סעיף 3, בלי לתמלל שוב. עריכות ידניות יימחקו.</p>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card hidden" id="exportCard">
+    <h2><span class="num">5</span>שמירה</h2>
+    <div class="btns">
+      <button class="btn" id="burn">סרטון עם כתוביות צרובות</button>
+      <button class="btn sec" id="srt">קובץ SRT</button>
+      <button class="btn sec" id="vtt">קובץ VTT</button>
+      <button class="btn sec" id="txt">טקסט בלבד</button>
+    </div>
+    <label class="check"><input type="checkbox" id="rlm" checked> תיקון פיסוק בעברית לנגנים (SRT)</label>
+    <p class="hint">צריבה מנגנת את הסרטון פעם אחת עד הסוף ומקליטה אותו, כך שזה לוקח כאורך הסרטון. השאר את המסך דולק ואת הדף פתוח.</p>
+    <div class="progress hidden" id="bprog"><i></i></div>
+    <div class="status" id="bstatus"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+$('nojs').remove();
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('subs.'+k); return v===null? d : v; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('subs.'+k, v); }catch(e){} }
+};
+
+/* ---------- state ---------- */
+let file = null, videoURL = null, mode = store.get('mode','cloud');
+let rawWords = [];   // [{text,start,end}]
+let caps = [];       // [{start,end,text}]
+
+/* ---------- persisted inputs ---------- */
+const persist = ['key','cloudModel','llmModel','localModel','lang','fillers','repl','maxChars','lines','font','size','pos','bg','color','bgColor','free'];
+persist.forEach(id => {
+  const el = $(id); const v = store.get(id, null);
+  if (v !== null) el.value = v;
+  el.addEventListener('change', () => store.set(id, el.value));
+});
+const pChecks = ['noPunct','rlm'];
+pChecks.forEach(id => { const v = store.get(id,null); if (v!==null) $(id).checked = v==='1'; $(id).addEventListener('change',()=>store.set(id,$(id).checked?'1':'0')); });
+
+/* ---------- mode tabs ---------- */
+function setMode(m){
+  mode = m; store.set('mode', m);
+  $('tabCloud').setAttribute('aria-pressed', m==='cloud');
+  $('tabLocal').setAttribute('aria-pressed', m==='local');
+  $('cloudBox').classList.toggle('hidden', m!=='cloud');
+  $('localBox').classList.toggle('hidden', m!=='local');
+}
+$('tabCloud').onclick = () => setMode('cloud');
+$('tabLocal').onclick = () => setMode('local');
+setMode(mode);
+
+/* ---------- file ---------- */
+$('file').addEventListener('change', e => {
+  file = e.target.files[0]; if (!file) return;
+  if (videoURL) URL.revokeObjectURL(videoURL);
+  videoURL = URL.createObjectURL(file);
+  $('video').src = videoURL;
+  $('drop').textContent = '✓ ' + file.name + ' (' + (file.size/1048576).toFixed(1) + 'MB) · לחץ להחלפה';
+  $('drop').classList.add('has');
+  $('go').disabled = false;
+  if (file.size > 400*1048576) setStatus('קובץ גדול מאוד. בטלפון זה עלול להיכשל מחוסר זיכרון. עדיף סרטון קצר יותר.', 'err');
+  else setStatus('');
+});
+
+/* ---------- ui helpers ---------- */
+function setStatus(msg, cls){ const s=$('status'); s.textContent = msg; s.className = 'status ' + (cls||''); }
+function setProg(p){ const el=$('prog'); el.classList.toggle('hidden', p==null); if(p!=null) el.firstElementChild.style.width = Math.max(0,Math.min(100,p))+'%'; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- audio ---------- */
+async function decodeTo16k(f){
+  const buf = await f.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ac = new AC();
+  let decoded;
+  try {
+    decoded = await new Promise((res, rej) => {
+      const p = ac.decodeAudioData(buf, res, rej);
+      if (p && p.then) p.then(res, rej);
+    });
+  } finally { try{ ac.close(); }catch(e){} }
+  const len = Math.max(1, Math.ceil(decoded.duration * 16000));
+  const off = new OfflineAudioContext(1, len, 16000);
+  const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start();
+  const r = await off.startRendering();
+  return r.getChannelData(0);
+}
+// split audio into pieces of ~target seconds, cutting at the quietest point near each boundary
+function splitAudio(a, target, sr=16000){
+  const pieces = []; let start = 0; const win = 0.1*sr;
+  while (start < a.length){
+    let end = start + target*sr;
+    if (end >= a.length){ pieces.push([start, a.length]); break; }
+    const lo = Math.max(start + win, end - Math.min(8, target*0.25)*sr);
+    let best = end, bestE = Infinity;
+    for (let i = lo; i < end; i += win){
+      let e = 0; for (let j = i; j < i+win; j++) e += a[j]*a[j];
+      if (e < bestE){ bestE = e; best = i + win/2; }
+    }
+    best = Math.floor(best);
+    pieces.push([start, best]); start = best;
+  }
+  return pieces.map(([s,e]) => ({ offset: s/sr, data: a.subarray(s, e) }));
+}
+function toWav(f32, sr=16000){
+  const b = new ArrayBuffer(44 + f32.length*2), v = new DataView(b);
+  const w = (o,s) => { for (let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  w(0,'RIFF'); v.setUint32(4, 36+f32.length*2, true); w(8,'WAVE'); w(12,'fmt ');
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,sr,true);
+  v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,f32.length*2,true);
+  for (let i=0,o=44;i<f32.length;i++,o+=2){ const s=Math.max(-1,Math.min(1,f32[i])); v.setInt16(o, s<0? s*0x8000 : s*0x7fff, true); }
+  return new Blob([b], {type:'audio/wav'});
+}
+
+/* ---------- words from segments (when no word timestamps) ---------- */
+function segToWords(text, start, end){
+  const toks = text.trim().split(/\s+/).filter(Boolean); if (!toks.length) return [];
+  const total = toks.reduce((s,t)=>s+t.length+1, 0); const dur = Math.max(0.2, end-start);
+  let t = start; return toks.map(tok => { const d = dur*(tok.length+1)/total; const w = {text:tok, start:t, end:t+d}; t += d; return w; });
+}
+
+/* ---------- cloud: Groq ---------- */
+async function groqTranscribe(blob, name){
+  const key = $('key').value.trim();
+  for (let attempt = 0; attempt < 4; attempt++){
+    const fd = new FormData();
+    fd.append('file', blob, name);
+    fd.append('model', $('cloudModel').value);
+    fd.append('language', $('lang').value);
+    fd.append('response_format', 'verbose_json');
+    fd.append('timestamp_granularities[]', 'word');
+    fd.append('timestamp_granularities[]', 'segment');
+    fd.append('temperature', '0');
+    const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method:'POST', headers:{ Authorization:'Bearer '+key }, body: fd });
+    if (r.status === 429){
+      const wait = parseFloat(r.headers.get('retry-after')) || 20;
+      setStatus('הגעת למגבלת המכסה החינמית. מחכה ' + Math.ceil(wait) + ' שניות...');
+      await sleep(wait*1000 + 500); continue;
+    }
+    if (!r.ok){
+      let m = r.status + ''; try{ const j = await r.json(); m = (j.error && j.error.message) || m; }catch(e){}
+      if (r.status === 401) throw new Error('המפתח לא תקין. בדוק שהעתקת אותו במלואו.');
+      throw new Error('שגיאה מ-Groq: ' + m);
+    }
+    return r.json();
+  }
+  throw new Error('המכסה החינמית נגמרה כרגע. נסה שוב מאוחר יותר.');
+}
+function groqToWords(j, offset){
+  if (Array.isArray(j.words) && j.words.length)
+    return j.words.map(w => ({ text: String(w.word).trim(), start: w.start+offset, end: w.end+offset })).filter(w=>w.text);
+  const out = []; (j.segments||[]).forEach(s => out.push(...segToWords(s.text, s.start+offset, s.end+offset)));
+  return out;
+}
+async function runCloud(){
+  if (!$('key').value.trim()) throw new Error('צריך להדביק מפתח Groq (סעיף 2).');
+  store.set('key', $('key').value.trim());
+  setStatus('מחלץ את הקול מהסרטון...'); setProg(2);
+  let audio;
+  try { audio = await decodeTo16k(file); }
+  catch(e){
+    if (file.size < 24*1048576){
+      setStatus('שולח את הקובץ כמו שהוא...'); setProg(20);
+      const j = await groqTranscribe(file, file.name || 'video.mp4'); setProg(100);
+      return groqToWords(j, 0);
+    }
+    throw new Error('הדפדפן לא הצליח לקרוא את הקול מהסרטון. נסה בכרום, או סרטון בפורמט MP4.');
+  }
+  const pieces = splitAudio(audio, 600); // ~10 דקות = ~19MB לכל חלק
+  const words = [];
+  for (let i = 0; i < pieces.length; i++){
+    setStatus('מתמלל' + (pieces.length>1 ? ' חלק ' + (i+1) + ' מתוך ' + pieces.length : '') + '...');
+    setProg(5 + 90*i/pieces.length);
+    const j = await groqTranscribe(toWav(pieces[i].data), 'part'+i+'.wav');
+    words.push(...groqToWords(j, pieces[i].offset));
+  }
+  setProg(100);
+  return words;
+}
+
+/* ---------- local: transformers.js in a worker ---------- */
+let worker = null;
+const workerCode = `
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
+env.allowLocalModels = false;
+let asr = null, cur = null;
+self.onmessage = async (e) => {
+  const { cmd } = e.data;
+  try {
+    if (cmd === 'load') {
+      if (!asr || cur !== e.data.model) {
+        asr = await pipeline('automatic-speech-recognition', e.data.model, {
+          dtype: 'q8', device: 'wasm',
+          progress_callback: p => self.postMessage({ type: 'load', p })
+        });
+        cur = e.data.model;
+      }
+      self.postMessage({ type: 'ready' });
+    } else if (cmd === 'run') {
+      const out = await asr(e.data.audio, { language: e.data.lang, task: 'transcribe', return_timestamps: true, chunk_length_s: 30 });
+      self.postMessage({ type: 'result', out, id: e.data.id });
+    }
+  } catch (err) { self.postMessage({ type: 'error', msg: String((err && err.message) || err) }); }
+};`;
+function getWorker(){
+  if (!worker) worker = new Worker(URL.createObjectURL(new Blob([workerCode], {type:'text/javascript'})), {type:'module'});
+  return worker;
+}
+const TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
+let useMain = location.protocol === 'file:' || typeof Worker === 'undefined';
+let mAsr = null, mModel = null;
+async function mainCall(msg, onMsg){
+  if (msg.cmd === 'load'){
+    if (!mAsr || mModel !== msg.model){
+      const { pipeline, env } = await import(TJS);
+      env.allowLocalModels = false;
+      mAsr = await pipeline('automatic-speech-recognition', msg.model, { dtype:'q8', device:'wasm', progress_callback: p => onMsg && onMsg({type:'load', p}) });
+      mModel = msg.model;
+    }
+    return { type:'ready' };
+  }
+  await sleep(50); // לתת למסך להתעדכן
+  const out = await mAsr(msg.audio, { language: msg.lang, task:'transcribe', return_timestamps:true, chunk_length_s:30 });
+  return { type:'result', out };
+}
+async function workerCall(msg, onMsg){
+  if (useMain) return mainCall(msg, onMsg);
+  try { return await workerCallRaw(msg, onMsg); }
+  catch(e){
+    if (msg.cmd === 'load' && !/fetch|network|Failed to/i.test(e.message||'')){ useMain = true; worker = null; return mainCall(msg, onMsg); }
+    throw e;
+  }
+}
+function workerCallRaw(msg, onMsg){
+  return new Promise((res, rej) => {
+    const w = getWorker();
+    const h = e => {
+      const d = e.data;
+      if (d.type === 'error'){ w.removeEventListener('message', h); rej(new Error(d.msg)); }
+      else if (d.type === 'ready' || d.type === 'result'){ w.removeEventListener('message', h); res(d); }
+      else if (onMsg) onMsg(d);
+    };
+    w.addEventListener('message', h);
+    w.onerror = e => rej(new Error('טעינת המנוע נכשלה. ודא שיש אינטרנט בפעם הראשונה.'));
+    w.postMessage(msg, msg.audio ? [msg.audio.buffer] : []);
+  });
+}
+const langNames = {he:'hebrew',en:'english',ar:'arabic',ru:'russian',fr:'french',es:'spanish'};
+async function runLocal(){
+  if (typeof caches === 'undefined'){ setStatus('שים לב: בפתיחה הזו הדפדפן לא שומר את המודל, הוא יירד בכל פעם מחדש.', 'err'); await sleep(2500); }
+  setStatus('טוען מודל (בפעם הראשונה זו הורדה)...'); setProg(1);
+  const files = {};
+  await workerCall({cmd:'load', model: $('localModel').value}, d => {
+    if (d.type === 'load' && d.p && d.p.file && d.p.total){
+      files[d.p.file] = [d.p.loaded||0, d.p.total];
+      let L=0,T=0; Object.values(files).forEach(([l,t])=>{L+=l;T+=t;});
+      setStatus('מוריד מודל: ' + (L/1048576).toFixed(0) + ' / ' + (T/1048576).toFixed(0) + 'MB');
+      setProg(30*L/T);
+    }
+  });
+  setStatus('מחלץ את הקול מהסרטון...');
+  const audio = await decodeTo16k(file);
+  const pieces = splitAudio(audio, 28);
+  const words = []; const t0 = performance.now();
+  for (let i = 0; i < pieces.length; i++){
+    let eta = '';
+    if (i > 0){ const per = (performance.now()-t0)/i; const left = Math.round(per*(pieces.length-i)/1000); eta = ' · נשארו בערך ' + (left>90? Math.round(left/60)+' דקות' : left+' שניות'); }
+    setStatus('מתמלל על הטלפון ' + (i+1) + '/' + pieces.length + eta);
+    setProg(30 + 70*i/pieces.length);
+    const data = pieces[i].data.slice(); // copy for transfer
+    const d = await workerCall({cmd:'run', audio: data, lang: langNames[$('lang').value]||'hebrew', id:i});
+    const off = pieces[i].offset, dur = pieces[i].data.length/16000;
+    const chunks = (d.out && d.out.chunks && d.out.chunks.length) ? d.out.chunks : [{timestamp:[0,dur], text:(d.out&&d.out.text)||''}];
+    chunks.forEach(c => {
+      const s = (c.timestamp && c.timestamp[0] != null) ? c.timestamp[0] : 0;
+      const e = (c.timestamp && c.timestamp[1] != null) ? Math.min(c.timestamp[1], dur) : dur;
+      words.push(...segToWords(c.text||'', off+s, off+Math.max(e, s+0.3)));
+    });
+  }
+  setProg(100);
+  return words;
+}
+
+/* ---------- building captions from words + rules ---------- */
+const stripPunct = s => s.replace(/[\u0591-\u05C7]/g,'').replace(/[.,!?;:"'״׳…\-–—()\[\]]/g,'').trim();
+function getFillers(){ return new Set($('fillers').value.split(/[,\n،]/).map(s=>stripPunct(s)).filter(Boolean)); }
+function getRepl(){
+  return $('repl').value.split('\n').map(l => l.split(/=>|->|→/)).filter(p => p.length===2 && p[0].trim())
+    .map(([a,b]) => [a.trim(), b.trim()]);
+}
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function applyRepl(text, repl){
+  repl.forEach(([a,b]) => {
+    const re = new RegExp('(^|[\\s"\'(\\[])' + escRe(a) + '(?=$|[\\s.,!?;:"\')\\]…])', 'g');
+    text = text.replace(re, (m, pre) => pre + b);
+  });
+  return text;
+}
+function wrapLines(text, maxChars, maxLines){
+  if (maxLines < 2 || text.length <= maxChars) return text;
+  const ws = text.split(' '); let best = null;
+  for (let i = 1; i < ws.length; i++){
+    const a = ws.slice(0,i).join(' '), b = ws.slice(i).join(' ');
+    const score = Math.max(a.length, b.length) + (a.length > b.length ? 0 : 2);
+    if (!best || score < best[0]) best = [score, a + '\n' + b];
+  }
+  return best ? best[1] : text;
+}
+function buildCaptions(words){
+  const fillers = getFillers(), repl = getRepl();
+  const maxChars = Math.max(10, +$('maxChars').value || 32), maxLines = +$('lines').value || 2;
+  const noPunct = $('noPunct').checked;
+  const budget = maxChars * maxLines;
+  const ws = words.filter(w => { const k = stripPunct(w.text); return k && !fillers.has(k); });
+  const out = []; let cur = [];
+  const txt = arr => arr.map(w=>w.text).join(' ');
+  const flush = () => { if (cur.length) out.push({ start: cur[0].start, end: cur[cur.length-1].end, text: txt(cur) }); cur = []; };
+  ws.forEach(w => {
+    if (cur.length){
+      const prev = cur[cur.length-1];
+      const curLen = txt(cur).length;
+      const gap = w.start - prev.end;
+      const sentenceEnd = /[.!?…]["'״]?$/.test(prev.text);
+      if (gap > 0.8 || curLen + 1 + w.text.length > budget || (w.end - cur[0].start) > 6.5 || (sentenceEnd && curLen > budget*0.35)) flush();
+    }
+    cur.push(w);
+  });
+  flush();
+  out.forEach((c, i) => {
+    let t = applyRepl(c.text, repl);
+    if (noPunct) t = t.replace(/[.,!?;:…]+/g, '').replace(/\s{2,}/g,' ');
+    c.text = wrapLines(t.trim(), maxChars, maxLines);
+    const next = out[i+1];
+    c.end = Math.max(c.end, c.start + 0.9);
+    if (next) c.end = Math.min(c.end + 0.25, next.start - 0.04);
+    c.end = Math.max(c.end, c.start + 0.3);
+  });
+  return out.filter(c => c.text.trim());
+}
+
+/* ---------- free-text instructions via Groq LLM ---------- */
+async function applyFreeInstructions(list){
+  const instr = $('free').value.trim(); const key = $('key').value.trim();
+  if (!instr) return list;
+  if (!key){ setStatus('דילגתי על ההוראות החופשיות: צריך מפתח Groq.', 'err'); await sleep(1500); return list; }
+  const B = 50; const res = list.map(c => ({...c}));
+  for (let i = 0; i < list.length; i += B){
+    setStatus('מיישם הוראות חופשיות ' + Math.min(i+B, list.length) + '/' + list.length + '...');
+    const batch = list.slice(i, i+B).map(c => c.text.replace(/\n/g,' '));
+    const body = {
+      model: $('llmModel').value.trim() || 'llama-3.3-70b-versatile',
+      temperature: 0.1,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role:'system', content: 'You edit subtitle lines of a video transcript (usually Hebrew). Apply the user instructions to each line. Keep the meaning and the language. Return ONLY JSON: {"lines":[...]} with EXACTLY the same number of strings, in the same order. Use an empty string to delete a line. Do not merge or split lines.' },
+        { role:'user', content: 'Instructions:\n' + instr + '\n\nLines (' + batch.length + '):\n' + JSON.stringify(batch) }
+      ]
+    };
+    let ok = false;
+    for (let a = 0; a < 3 && !ok; a++){
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method:'POST', headers:{ Authorization:'Bearer '+key, 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+      if (r.status === 429){ const w = parseFloat(r.headers.get('retry-after'))||15; setStatus('מגבלת מכסה, מחכה ' + Math.ceil(w) + ' שניות...'); await sleep(w*1000+300); continue; }
+      if (!r.ok){ let m=r.status; try{ m=(await r.json()).error.message; }catch(e){} throw new Error('הוראות חופשיות נכשלו: ' + m); }
+      try {
+        const j = await r.json(); const lines = JSON.parse(j.choices[0].message.content).lines;
+        if (Array.isArray(lines) && lines.length === batch.length){
+          const maxChars = +$('maxChars').value||32, maxLines = +$('lines').value||2;
+          lines.forEach((t, k) => { res[i+k].text = wrapLines(String(t||'').trim(), maxChars, maxLines); });
+          ok = true;
+        }
+      } catch(e){}
+    }
+    if (!ok){ setStatus('המודל החזיר תשובה לא תקינה בחלק מהשורות, השארתי אותן כמו שהן.', 'err'); await sleep(1500); }
+  }
+  return res.filter(c => c.text.trim());
+}
+
+/* ---------- main flow ---------- */
+$('go').onclick = async () => {
+  if (!file) return;
+  $('go').disabled = true;
+  try {
+    rawWords = mode === 'cloud' ? await runCloud() : await runLocal();
+    if (!rawWords.length) throw new Error('לא זוהה דיבור בסרטון.');
+    caps = buildCaptions(rawWords);
+    caps = await applyFreeInstructions(caps);
+    showResults();
+    setProg(null);
+    setStatus('מוכן: ' + caps.length + ' כתוביות. אפשר לערוך למטה.', 'ok');
+    $('resultCard').scrollIntoView({behavior:'smooth'});
+  } catch(e){
+    console.error(e); setProg(null);
+    const m = e.message || String(e);
+    const net = /Failed to fetch|dynamically imported|NetworkError|Load failed|CSP|Content Security/i.test(m);
+    const inClaude = typeof window.claude !== 'undefined';
+    setStatus(net ? (inClaude ? 'בתוך קישור של Claude הדף לא יכול להתחבר לשרתים חיצוניים (Groq או הורדת המודל). צריך לפתוח את הדף מאתר רגיל. ' : 'הדף לא הצליח להתחבר לשרת. ') + '(פרטים: ' + m + ')' : m, 'err');
+  } finally { $('go').disabled = false; }
+};
+$('rebuild').onclick = async () => {
+  if (!rawWords.length) return;
+  if (!confirm('לבנות מחדש מהתמלול? עריכות ידניות יימחקו.')) return;
+  try { caps = buildCaptions(rawWords); caps = await applyFreeInstructions(caps); renderList(); setStatus('עודכן: ' + caps.length + ' כתוביות.', 'ok'); }
+  catch(e){ setStatus(e.message, 'err'); }
+};
+
+/* ---------- list editing ---------- */
+const fmt = s => { s = Math.max(0, s); const m = Math.floor(s/60); return m + ':' + (s - m*60).toFixed(1).padStart(4,'0'); };
+const parseT = v => { const p = String(v).trim().split(':').map(Number); if (p.some(isNaN)) return null; return p.length===2 ? p[0]*60+p[1] : p[0]; };
+function renderList(){
+  const L = $('list'); L.innerHTML = '';
+  caps.forEach((c, i) => {
+    const row = document.createElement('div'); row.className = 'cap'; row.dataset.i = i;
+    row.innerHTML = '<div class="t"><input value="'+fmt(c.start)+'" aria-label="התחלה"><br><input value="'+fmt(c.end)+'" aria-label="סוף"></div><textarea rows="2"></textarea><button class="x" title="מחק" aria-label="מחק">×</button>';
+    const [ts, te] = row.querySelectorAll('input'); const ta = row.querySelector('textarea');
+    ta.value = c.text;
+    ta.addEventListener('input', () => { c.text = ta.value; updateOverlay(true); });
+    ta.addEventListener('focus', () => { $('video').currentTime = c.start + 0.01; updateOverlay(true); });
+    ts.addEventListener('change', () => { const v = parseT(ts.value); if (v!=null) c.start = v; ts.value = fmt(c.start); });
+    te.addEventListener('change', () => { const v = parseT(te.value); if (v!=null) c.end = Math.max(v, c.start+0.1); te.value = fmt(c.end); });
+    row.querySelector('.x').onclick = () => { caps.splice(i,1); renderList(); };
+    L.appendChild(row);
+  });
+}
+$('addCap').onclick = () => {
+  const t = $('video').currentTime || 0;
+  caps.push({start:t, end:t+2, text:'טקסט חדש'}); caps.sort((a,b)=>a.start-b.start); renderList();
+};
+function showResults(){
+  $('resultCard').classList.remove('hidden'); $('exportCard').classList.remove('hidden');
+  renderList(); updateOverlay(true);
+}
+
+/* ---------- overlay preview ---------- */
+function styleOpts(){
+  return { font: $('font').value, size: +$('size').value || 6, pos: $('pos').value, bg: $('bg').value, color: $('color').value, bgColor: $('bgColor').value };
+}
+function hexA(hex, a){ const n = parseInt(hex.slice(1),16); return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'; }
+const capAt = t => caps.find(c => t >= c.start && t < c.end);
+let lastIdx = -2;
+function updateOverlay(force){
+  const v = $('video'), sp = $('ovText'), ov = $('ov'), o = styleOpts();
+  const c = capAt(v.currentTime); const idx = c ? caps.indexOf(c) : -1;
+  const h = v.getBoundingClientRect().height || 300;
+  sp.style.fontFamily = '"'+o.font+'",Heebo,sans-serif';
+  sp.style.fontWeight = 700;
+  sp.style.fontSize = (h * o.size/100) + 'px';
+  sp.style.color = o.color;
+  sp.style.background = o.bg==='box' ? hexA(o.bgColor, .72) : 'transparent';
+  const sw = Math.max(1, h*o.size/100*0.08);
+  sp.style.textShadow = o.bg==='outline' ? [[-1,-1],[1,-1],[-1,1],[1,1],[0,1.4],[0,-1.4],[1.4,0],[-1.4,0]].map(([x,y])=>(x*sw)+'px '+(y*sw)+'px 0 '+o.bgColor).join(',') : 'none';
+  ov.style.top = ov.style.bottom = 'auto'; ov.style.transform = '';
+  if (o.pos==='bottom') ov.style.bottom = '9%'; else if (o.pos==='top') ov.style.top = '6%'; else { ov.style.top = '50%'; ov.style.transform = 'translateY(-50%)'; }
+  if (force || idx !== lastIdx){
+    sp.textContent = c ? c.text : ''; sp.style.visibility = c ? 'visible' : 'hidden';
+    document.querySelectorAll('.cap.active').forEach(r => r.classList.remove('active'));
+    if (idx >= 0){ const r = $('list').children[idx]; if (r){ r.classList.add('active'); if (!v.paused && document.activeElement.tagName!=='TEXTAREA') r.scrollIntoView({block:'nearest'}); } }
+    lastIdx = idx;
+  }
+}
+(function loop(){ if (caps.length) updateOverlay(false); requestAnimationFrame(loop); })();
+['font','size','pos','bg','color','bgColor'].forEach(id => $(id).addEventListener('input', () => updateOverlay(true)));
+window.addEventListener('resize', () => updateOverlay(true));
+
+/* ---------- exports ---------- */
+function download(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const baseName = () => (file && file.name ? file.name.replace(/\.[^.]+$/, '') : 'video');
+const ts = (s, sep) => { s = Math.max(0,s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=Math.floor(s%60), ms=Math.round((s%1)*1000)%1000;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+sep+String(ms).padStart(3,'0'); };
+$('srt').onclick = () => {
+  const R = $('rlm').checked ? '\u200F' : '';
+  const s = caps.map((c,i) => (i+1)+'\n'+ts(c.start,',')+' --> '+ts(c.end,',')+'\n'+c.text.split('\n').map(l=>R+l+R).join('\n')).join('\n\n') + '\n';
+  download(new Blob(['\uFEFF'+s], {type:'application/x-subrip;charset=utf-8'}), baseName()+'.srt');
+};
+$('vtt').onclick = () => {
+  const s = 'WEBVTT\n\n' + caps.map(c => ts(c.start,'.')+' --> '+ts(c.end,'.')+'\n'+c.text).join('\n\n') + '\n';
+  download(new Blob([s], {type:'text/vtt;charset=utf-8'}), baseName()+'.vtt');
+};
+$('txt').onclick = () => {
+  download(new Blob([caps.map(c=>c.text.replace(/\n/g,' ')).join('\n')], {type:'text/plain;charset=utf-8'}), baseName()+'.txt');
+};
+
+/* ---------- burn-in ---------- */
+function drawCaption(ctx, text, W, H, o){
+  if (!text) return;
+  const fs = Math.round(H * o.size/100);
+  ctx.font = '700 ' + fs + 'px "' + o.font + '", Heebo, sans-serif';
+  ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const lines = text.split('\n'); const lh = fs*1.3; const total = lh*lines.length;
+  let y0 = o.pos==='bottom' ? H*0.91 - total : o.pos==='top' ? H*0.06 : H/2 - total/2;
+  lines.forEach((ln, i) => {
+    const y = y0 + lh*i + lh/2, x = W/2;
+    if (o.bg === 'box'){
+      const w = ctx.measureText(ln).width + fs*0.9;
+      ctx.fillStyle = hexA(o.bgColor, .72);
+      const rx = x - w/2, ry = y - lh/2, r = fs*0.25;
+      ctx.beginPath(); ctx.moveTo(rx+r,ry); ctx.arcTo(rx+w,ry,rx+w,ry+lh,r); ctx.arcTo(rx+w,ry+lh,rx,ry+lh,r); ctx.arcTo(rx,ry+lh,rx,ry,r); ctx.arcTo(rx,ry,rx+w,ry,r); ctx.fill();
+    } else if (o.bg === 'outline'){
+      ctx.lineJoin = 'round'; ctx.lineWidth = fs*0.16; ctx.strokeStyle = o.bgColor; ctx.strokeText(ln, x, y);
+    }
+    ctx.fillStyle = o.color; ctx.fillText(ln, x, y);
+  });
+}
+let burning = false;
+$('burn').onclick = async () => {
+  if (burning || !caps.length) return;
+  if (typeof MediaRecorder === 'undefined'){ $('bstatus').textContent = 'הדפדפן הזה לא תומך בהקלטת סרטון. נסה כרום עדכני.'; $('bstatus').className='status err'; return; }
+  burning = true; $('burn').disabled = true;
+  const st = $('bstatus'), bp = $('bprog'); bp.classList.remove('hidden'); st.className = 'status';
+  const o = styleOpts();
+  try {
+    await document.fonts.load('700 40px "' + o.font + '"').catch(()=>{});
+    const v = document.createElement('video'); v.src = videoURL; v.playsInline = true; v.preload = 'auto';
+    await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('טעינת הסרטון נכשלה')); });
+    const sc = Math.min(1, 1920/Math.max(v.videoWidth, v.videoHeight));
+    const W = Math.round(v.videoWidth*sc/2)*2, H = Math.round(v.videoHeight*sc/2)*2;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+    const stream = cv.captureStream(30);
+    const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC(); await ac.resume();
+    const src = ac.createMediaElementSource(v); const dest = ac.createMediaStreamDestination(); src.connect(dest);
+    dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+    const rec = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond: 6e6} : {});
+    const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
+    const done = new Promise(r => rec.onstop = r);
+    const draw = () => { ctx.drawImage(v, 0, 0, W, H); const c = capAt(v.currentTime); drawCaption(ctx, c ? c.text : '', W, H, o); };
+    let stop = false;
+    const tick = () => { if (stop) return; draw();
+      bp.firstElementChild.style.width = (100*v.currentTime/(v.duration||1)) + '%';
+      st.textContent = 'צורב... ' + fmt(v.currentTime) + ' / ' + fmt(v.duration||0) + ' · השאר את המסך דולק';
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); };
+    v.currentTime = 0; await new Promise(r => { v.onseeked = r; setTimeout(r, 400); });
+    draw(); rec.start(1000);
+    await v.play(); tick();
+    await new Promise(r => v.onended = r);
+    stop = true; draw(); await sleep(250); rec.stop(); await done; ac.close();
+    const type = (rec.mimeType || mime || 'video/webm').split(';')[0];
+    const ext = type.includes('mp4') ? 'mp4' : 'webm';
+    const blob = new Blob(parts, {type});
+    const name = baseName() + '-כתוביות.' + ext;
+    const f = new File([blob], name, {type});
+    if (navigator.canShare && navigator.canShare({files:[f]}) && /iPhone|iPad|Android/i.test(navigator.userAgent)){
+      st.innerHTML = ''; const b = document.createElement('button'); b.className='btn'; b.textContent='שמור / שתף את הסרטון';
+      b.onclick = () => navigator.share({files:[f]}).catch(()=>download(blob, name)); st.appendChild(b);
+    } else { download(blob, name); st.textContent = 'נשמר: ' + name; }
+    st.className = 'status ok';
+  } catch(e){ console.error(e); st.textContent = 'הצריבה נכשלה: ' + (e.message||e); st.className = 'status err'; }
+  finally { burning = false; $('burn').disabled = false; bp.classList.add('hidden'); }
+};
+})();
+</script>
+</body>
+</html>
