@@ -262,7 +262,12 @@ $('file').addEventListener('change', e => {
 });
 
 /* ---------- ui helpers ---------- */
-function setStatus(msg, cls){ const s=$('status'); s.textContent = msg; s.className = 'status ' + (cls||''); }
+let stBase = '', stCls = '', t0Run = 0, stTimer = null;
+const fmtDur = sec => sec < 60 ? Math.round(sec) + ' שניות' : Math.floor(sec/60) + ':' + String(Math.round(sec%60)).padStart(2,'0') + ' דקות';
+function renderStatus(){ const s=$('status'); s.textContent = stBase + (t0Run && !stCls ? ' · עברו ' + fmtDur((performance.now()-t0Run)/1000) : ''); s.className = 'status ' + stCls; }
+function setStatus(msg, cls){ stBase = msg; stCls = cls||''; renderStatus(); }
+function startClock(){ t0Run = performance.now(); clearInterval(stTimer); stTimer = setInterval(renderStatus, 1000); }
+function stopClock(){ const e = t0Run ? (performance.now()-t0Run)/1000 : 0; clearInterval(stTimer); t0Run = 0; return e; }
 function setProg(p){ const el=$('prog'); el.classList.toggle('hidden', p==null); if(p!=null) el.firstElementChild.style.width = Math.max(0,Math.min(100,p))+'%'; }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -463,6 +468,7 @@ async function runLocal(){
   const words = []; const t0 = performance.now();
   for (let i = 0; i < pieces.length; i++){
     let eta = '';
+    if (i === 0){ const f = {'Xenova/whisper-small':3,'Xenova/whisper-base':1,'Xenova/whisper-tiny':0.5}[$('localModel').value] || 2; const est = audio.length/16000*f; eta = ' · הערכה גסה: ' + (est < 90 ? 'פחות מ-2 דקות' : 'בערך ' + Math.round(est/60) + ' דקות') + ', תתעדכן אחרי החלק הראשון'; }
     if (i > 0){ const per = (performance.now()-t0)/i; const left = Math.round(per*(pieces.length-i)/1000); eta = ' · נשארו בערך ' + (left>90? Math.round(left/60)+' דקות' : left+' שניות'); }
     setStatus('מתמלל על הטלפון ' + (i+1) + '/' + pieces.length + eta);
     setProg(30 + 70*i/pieces.length);
@@ -578,6 +584,7 @@ async function applyFreeInstructions(list){
 $('go').onclick = async () => {
   if (!file) return;
   $('go').disabled = true;
+  startClock();
   try {
     rawWords = mode === 'cloud' ? await runCloud() : await runLocal();
     if (!rawWords.length) throw new Error('לא זוהה דיבור בסרטון.');
@@ -585,10 +592,11 @@ $('go').onclick = async () => {
     caps = await applyFreeInstructions(caps);
     showResults();
     setProg(null);
-    setStatus('מוכן: ' + caps.length + ' כתוביות. אפשר לערוך למטה.', 'ok');
+    const took = stopClock();
+    setStatus('מוכן: ' + caps.length + ' כתוביות (לקח ' + fmtDur(took) + '). אפשר לערוך למטה.', 'ok');
     $('resultCard').scrollIntoView({behavior:'smooth'});
   } catch(e){
-    console.error(e); setProg(null);
+    console.error(e); setProg(null); stopClock();
     const m = e.message || String(e);
     const net = /Failed to fetch|dynamically imported|NetworkError|Load failed|CSP|Content Security/i.test(m);
     const inClaude = typeof window.claude !== 'undefined';
