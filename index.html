@@ -130,7 +130,7 @@ h1{font-family:Rubik,Heebo,sans-serif;font-size:2.1rem;padding-top:8px}
         <option value="Xenova/whisper-base">קטן (~80MB) מהיר, פחות מדויק</option>
         <option value="Xenova/whisper-tiny">זעיר (~40MB) לניסיון בלבד</option>
       </select>
-      <p class="hint">ההורדה קורית רק בפעם הראשונה, ואז נשמרת בטלפון. התמלול רץ על המכשיר: סרטון של דקה יכול לקחת כמה דקות. השאר את המסך דולק. בעברית האיכות נמוכה מהענן.</p>
+      <p class="hint">ההורדה קורית רק בפעם הראשונה, ואז נשמרת בטלפון. התמלול רץ על המכשיר: סרטון של דקה יכול לקחת כמה דקות. המסך יישאר דולק לבד, אבל אל תצא מהדף עד הסוף. בעברית האיכות נמוכה מהענן.</p>
     </div>
 
     <details>
@@ -206,7 +206,7 @@ h1{font-family:Rubik,Heebo,sans-serif;font-size:2.1rem;padding-top:8px}
       <button class="btn sec" id="txt">טקסט בלבד</button>
     </div>
     <label class="check"><input type="checkbox" id="rlm" checked> תיקון פיסוק בעברית לנגנים (SRT)</label>
-    <p class="hint">צריבה מנגנת את הסרטון פעם אחת עד הסוף ומקליטה אותו, כך שזה לוקח כאורך הסרטון. השאר את המסך דולק ואת הדף פתוח.</p>
+    <p class="hint">צריבה מנגנת את הסרטון פעם אחת עד הסוף ומקליטה אותו, כך שזה לוקח כאורך הסרטון. אל תצא מהדף עד הסוף (המסך יישאר דולק לבד).</p>
     <div class="progress hidden" id="bprog"><i></i></div>
     <div class="status" id="bstatus"></div>
   </section>
@@ -266,6 +266,15 @@ let stBase = '', stCls = '', t0Run = 0, stTimer = null;
 const fmtDur = sec => sec < 60 ? Math.round(sec) + ' שניות' : Math.floor(sec/60) + ':' + String(Math.round(sec%60)).padStart(2,'0') + ' דקות';
 function renderStatus(){ const s=$('status'); s.textContent = stBase + (t0Run && !stCls ? ' · עברו ' + fmtDur((performance.now()-t0Run)/1000) : ''); s.className = 'status ' + stCls; }
 function setStatus(msg, cls){ stBase = msg; stCls = cls||''; renderStatus(); }
+let wake = null;
+async function keepAwake(on){
+  try {
+    if (on && 'wakeLock' in navigator && !wake){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    else if (!on && wake){ await wake.release(); wake = null; }
+  } catch(e){}
+}
+let busy = false;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && busy) keepAwake(true); });
 function startClock(){ t0Run = performance.now(); clearInterval(stTimer); stTimer = setInterval(renderStatus, 1000); }
 function stopClock(){ const e = t0Run ? (performance.now()-t0Run)/1000 : 0; clearInterval(stTimer); t0Run = 0; return e; }
 function setProg(p){ const el=$('prog'); el.classList.toggle('hidden', p==null); if(p!=null) el.firstElementChild.style.width = Math.max(0,Math.min(100,p))+'%'; }
@@ -584,6 +593,7 @@ async function applyFreeInstructions(list){
 $('go').onclick = async () => {
   if (!file) return;
   $('go').disabled = true;
+  busy = true; keepAwake(true);
   startClock();
   try {
     rawWords = mode === 'cloud' ? await runCloud() : await runLocal();
@@ -601,7 +611,7 @@ $('go').onclick = async () => {
     const net = /Failed to fetch|dynamically imported|NetworkError|Load failed|CSP|Content Security/i.test(m);
     const inClaude = typeof window.claude !== 'undefined';
     setStatus(net ? (inClaude ? 'בתוך קישור של Claude הדף לא יכול להתחבר לשרתים חיצוניים (Groq או הורדת המודל). צריך לפתוח את הדף מאתר רגיל. ' : 'הדף לא הצליח להתחבר לשרת. ') + '(פרטים: ' + m + ')' : m, 'err');
-  } finally { $('go').disabled = false; }
+  } finally { $('go').disabled = false; busy = false; keepAwake(false); }
 };
 $('rebuild').onclick = async () => {
   if (!rawWords.length) return;
@@ -714,7 +724,7 @@ let burning = false;
 $('burn').onclick = async () => {
   if (burning || !caps.length) return;
   if (typeof MediaRecorder === 'undefined'){ $('bstatus').textContent = 'הדפדפן הזה לא תומך בהקלטת סרטון. נסה כרום עדכני.'; $('bstatus').className='status err'; return; }
-  burning = true; $('burn').disabled = true;
+  burning = true; busy = true; keepAwake(true); $('burn').disabled = true;
   const st = $('bstatus'), bp = $('bprog'); bp.classList.remove('hidden'); st.className = 'status';
   const o = styleOpts();
   try {
@@ -755,7 +765,7 @@ $('burn').onclick = async () => {
     } else { download(blob, name); st.textContent = 'נשמר: ' + name; }
     st.className = 'status ok';
   } catch(e){ console.error(e); st.textContent = 'הצריבה נכשלה: ' + (e.message||e); st.className = 'status err'; }
-  finally { burning = false; $('burn').disabled = false; bp.classList.add('hidden'); }
+  finally { burning = false; busy = false; keepAwake(false); $('burn').disabled = false; bp.classList.add('hidden'); }
 };
 })();
 </script>
