@@ -60,7 +60,7 @@ details{margin-top:8px} summary{cursor:pointer;color:var(--muted);font-size:.92r
 .player{position:relative;background:#000;border-radius:12px;overflow:hidden}
 .player video{display:block;width:100%;max-height:70vh}
 .ov{position:absolute;left:4%;right:4%;text-align:center;pointer-events:none;display:flex;justify-content:center}
-.ov span{white-space:pre-line;line-height:1.3;padding:.12em .45em;border-radius:.25em}
+.ov span{white-space:pre;word-break:keep-all;line-height:1.3;padding:.12em .45em;border-radius:.25em}
 .list{max-height:420px;overflow:auto;margin-top:12px;border-top:1px solid var(--line)}
 .cap{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
 .cap.active{background:var(--soft)}
@@ -151,7 +151,7 @@ h1{font-family:Rubik,Heebo,sans-serif;font-size:2.1rem;padding-top:8px}
     <textarea id="repl" placeholder="בכל שורה: מה שכתוב => מה שצריך להיות&#10;לדוגמה: נתיבותיא => נתיבותיה"></textarea>
     <div class="row">
       <div><label for="maxChars">תווים בשורה</label><input type="number" id="maxChars" value="32" min="10" max="60"></div>
-      <div><label for="lines">שורות בכתובית</label><select id="lines"><option value="1">שורה אחת</option><option value="2" selected>עד 2 שורות</option></select></div>
+      <div><label for="lines2">שורות בכתובית</label><select id="lines2"><option value="2" selected>2 שורות</option><option value="1">שורה אחת</option></select></div>
     </div>
     <label class="check"><input type="checkbox" id="noPunct"> בלי סימני פיסוק</label>
     <label for="free">הוראות חופשיות <span class="pill">דורש מפתח Groq</span></label>
@@ -227,7 +227,7 @@ let rawWords = [];   // [{text,start,end}]
 let caps = [];       // [{start,end,text}]
 
 /* ---------- persisted inputs ---------- */
-const persist = ['key','cloudModel','llmModel','localModel','lang','fillers','repl','maxChars','lines','font','size','pos','bg','color','bgColor','free'];
+const persist = ['key','cloudModel','llmModel','localModel','lang','fillers','repl','maxChars','lines2','font','size','pos','bg','color','bgColor','free'];
 persist.forEach(id => {
   const el = $(id); const v = store.get(id, null);
   if (v !== null) el.value = v;
@@ -447,9 +447,30 @@ async function groqTranscribe(blob, name){
   }
   throw new Error('המכסה החינמית נגמרה כרגע. נסה שוב מאוחר יותר.');
 }
+// מאחד חלקי מילים למילים שלמות לפי טקסט המשפט, כך ששבירת שורה תמיד תהיה בין מילים
+function mergeToRealWords(words, segments){
+  if (!segments || !segments.length) return words;
+  const norm = t => t.replace(/[\s\u0591-\u05C7.,!?;:"'״׳…\-–—()\[\]]/g, '');
+  const out = []; let wi = 0;
+  for (const seg of segments){
+    for (const tok of String(seg.text||'').trim().split(/\s+/).filter(Boolean)){
+      const target = norm(tok);
+      if (!target){ if (out.length) out[out.length-1].text += ' ' + tok; continue; }
+      if (wi >= words.length) return words;
+      let acc = '', first = words[wi], last = first;
+      while (wi < words.length && acc.length < target.length){ acc += norm(words[wi].text); last = words[wi]; wi++; }
+      if (acc !== target) return words; // אין התאמה - משאירים כמו שהיה
+      out.push({ text: tok, start: first.start, end: last.end });
+    }
+  }
+  while (wi < words.length) out.push(words[wi++]);
+  return out;
+}
 function groqToWords(j, offset){
-  if (Array.isArray(j.words) && j.words.length)
-    return j.words.map(w => ({ text: String(w.word).trim(), start: w.start+offset, end: w.end+offset })).filter(w=>w.text);
+  if (Array.isArray(j.words) && j.words.length){
+    const ws = j.words.map(w => ({ text: String(w.word).trim(), start: w.start+offset, end: w.end+offset })).filter(w=>w.text);
+    return mergeToRealWords(ws, j.segments);
+  }
   const out = []; (j.segments||[]).forEach(s => out.push(...segToWords(s.text, s.start+offset, s.end+offset)));
   return out;
 }
@@ -610,7 +631,7 @@ function wrapLines(text, maxChars, maxLines){
 }
 function buildCaptions(words){
   const fillers = getFillers(), repl = getRepl();
-  const maxChars = Math.max(10, +$('maxChars').value || 32), maxLines = +$('lines').value || 2;
+  const maxChars = Math.max(10, +$('maxChars').value || 32), maxLines = +$('lines2').value || 2;
   const noPunct = $('noPunct').checked;
   const budget = maxChars * maxLines;
   const ws = words.filter(w => { const k = stripPunct(w.text); return k && !fillers.has(k); });
@@ -666,7 +687,7 @@ async function applyFreeInstructions(list){
       try {
         const j = await r.json(); const lines = JSON.parse(j.choices[0].message.content).lines;
         if (Array.isArray(lines) && lines.length === batch.length){
-          const maxChars = +$('maxChars').value||32, maxLines = +$('lines').value||2;
+          const maxChars = +$('maxChars').value||32, maxLines = +$('lines2').value||2;
           lines.forEach((t, k) => { res[i+k].text = wrapLines(String(t||'').trim(), maxChars, maxLines); });
           ok = true;
         }
@@ -761,6 +782,7 @@ function updateOverlay(force){
     if (idx >= 0){ const r = $('list').children[idx]; if (r){ r.classList.add('active'); if (!v.paused && document.activeElement.tagName!=='TEXTAREA') r.scrollIntoView({block:'nearest'}); } }
     lastIdx = idx;
   }
+  if (c){ const avail = ov.clientWidth, wdt = sp.offsetWidth; if (avail && wdt > avail) sp.style.fontSize = (h * o.size/100 * avail / wdt * 0.98) + 'px'; }
 }
 (function loop(){ if (caps.length) updateOverlay(false); requestAnimationFrame(loop); })();
 ['font','size','pos','bg','color','bgColor'].forEach(id => $(id).addEventListener('input', () => updateOverlay(true)));
@@ -790,10 +812,12 @@ $('txt').onclick = () => {
 /* ---------- burn-in ---------- */
 function drawCaption(ctx, text, W, H, o){
   if (!text) return;
-  const fs = Math.round(H * o.size/100);
+  let fs = Math.round(H * o.size/100);
+  const lines = text.split('\n');
   ctx.font = '700 ' + fs + 'px "' + o.font + '", Heebo, sans-serif';
-  ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const lines = text.split('\n'); const lh = fs*1.3; const total = lh*lines.length;
+  const widest = Math.max(...lines.map(l => ctx.measureText(l).width)) + fs*0.9;
+  if (widest > W*0.94){ fs = Math.floor(fs * W*0.94 / widest); ctx.font = '700 ' + fs + 'px "' + o.font + '", Heebo, sans-serif'; }
+  ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const lh = fs*1.3; const total = lh*lines.length;
   let y0 = o.pos==='bottom' ? H*0.91 - total : o.pos==='top' ? H*0.06 : H/2 - total/2;
   lines.forEach((ln, i) => {
     const y = y0 + lh*i + lh/2, x = W/2;
